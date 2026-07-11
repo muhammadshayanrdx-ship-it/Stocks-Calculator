@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="stock.jpg">
+  <meta charset="UTF-8">
+  <title>Stock Tool UP001</title>
+  <style>
+    /* Animated gradient background */
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(-45deg, #1e90ff, #00bcd4, #8e44ad, #ff6b6b);
+      background-size: 400% 400%;
+      animation: gradientBG 10s ease infinite;
+      overflow-x: hidden;
+      overflow-y: auto;
+      color: white;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Floating container */
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255,255,255,0.3);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 600px;
+      width: 90%;
+      margin: 50px auto;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    h2 {
+      text-align: center;
+      color: #fff;
+      font-size: 26px;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px cyan;
+    }
+
+    .investment {
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .investment:hover {
+      transform: scale(1.02);
+      background: rgba(255,255,255,0.2);
+    }
+
+    label {
+      display: block;
+      margin: 6px 0;
+      font-size: 15px;
+      color: #e0e0e0;
+    }
+
+    input {
+      width: 95%;
+      padding: 8px;
+      border: none;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(45deg, #007bff, #00c6ff);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(0, 198, 255, 0.6);
+    }
+
+    #result {
+      margin-top: 15px;
+      padding: 15px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 10px;
+      color: #fff;
+    }
+
+    /* Floating circles */
+    .circle {
+      position: fixed;
+      border-radius: 50%;
+      opacity: 0.5;
+      z-index: -1;
+      animation: move 20s linear infinite;
+    }
+
+    .circle:nth-child(1) {
+      width: 100px; height: 100px;
+      background: #00bcd4;
+      top: 10%; left: 20%;
+    }
+    .circle:nth-child(2) {
+      width: 150px; height: 150px;
+      background: #ff6b6b;
+      bottom: 10%; right: 15%;
+      animation-delay: 5s;
+    }
+    .circle:nth-child(3) {
+      width: 80px; height: 80px;
+      background: #8e44ad;
+      top: 70%; left: 10%;
+      animation-delay: 2s;
+    }
+
+    @keyframes move {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+      100% { transform: translateY(0) rotate(360deg); }
+    }
+
+    /* Neon Menu */
+    .menu {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      margin: 50px 0;
+    }
+
+    .menu button {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid cyan;
+      background: transparent;
+      color: cyan;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.4s;
+      box-shadow: 0 0 10px cyan;
+    }
+
+    .menu button:hover {
+      background: cyan;
+      color: black;
+      box-shadow: 0 0 20px cyan;
+      transform: scale(1.1);
+    }
+
+    /* Stock viewer popup */
+    #stockViewer {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      margin: 30px auto;
+      max-width: 600px;
+      width: 90%;
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px cyan;
+    }
+
+    #stockViewer h2 {
+      color: cyan;
+      text-shadow: 0 0 10px cyan;
+    }
+
+    #stockViewer input {
+      width: 80%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+    }
+
+    #stockViewer button {
+      background: cyan;
+      color: black;
+    }
+
+    #stockViewer table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    #stockViewer th, #stockViewer td {
+      padding: 8px;
+      border: 1px solid cyan;
+      text-align: center;
+    }
+
+    #closeViewer {
+      background: red;
+      color: white;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Decorative floating circles -->
+  <div class="circle"></div>
+  <div class="circle"></div>
+  <div class="circle"></div>
+
+  <!-- Investment Calculator -->
+  <div class="container">
+    <h2>💹 Stock Investment Calculator</h2>
+    <div id="investments"></div>
+    <button onclick="addInvestment()">➕ Add Investment</button>
+
+    <label>Final Selling Price ($):</label>
+    <input type="number" id="finalPrice" step="0.01">
+
+    <button onclick="calculate()">💰 Calculate</button>
+
+    <div id="result"></div>
+  </div>
+
+  <!-- Neon Menu -->
+  <div class="menu">
+    <button onclick="openM1()">M1</button>
+    <button onclick="openM2()">M2</button>
+    <button onclick="openM3()">M3</button>
+    <button onclick="openM4()">M4</button>
+  </div>
+
+  <!-- Stock Viewer -->
+  <div id="stockViewer">
+    <h2>📈 Stock Closing Prices (30 Days)</h2>
+    <input type="text" id="symbol" placeholder="Enter Stock Symbol (e.g. AAPL)">
+    <button onclick="getStockData()">Get Prices</button>
+    <table id="priceTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Closing Price (USD)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button id="closeViewer" onclick="closeM1()">❌ Close</button>
+  </div>
+
+  <script>
+    let investmentCount = 0;
+    const maxInvestments = 10;
+    const API_KEY = "YOUR_ALPHA_VANTAGE_API_KEY"; // Replace with your key
+
+    function addInvestment() {
+      if (investmentCount >= maxInvestments) {
+        alert("You can only add up to 10 investments.");
+        return;
+      }
+      investmentCount++;
+      const container = document.getElementById("investments");
+      const div = document.createElement("div");
+      div.className = "investment";
+      div.id = "investment" + investmentCount;
+
+      div.innerHTML = `
+        <h3>Investment #${investmentCount}</h3>
+        <label>Stock Price at Investment ($):</label>
+        <input type="number" id="price${investmentCount}" step="0.01">
+        <label>Amount Invested ($):</label>
+        <input type="number" id="amount${investmentCount}" step="0.01">
+      `;
+      container.appendChild(div);
+      div.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function calculate() {
+      let totalShares = 0;
+      let totalInvested = 0;
+      for (let i = 1; i <= investmentCount; i++) {
+        const price = parseFloat(document.getElementById("price" + i).value);
+        const amount = parseFloat(document.getElementById("amount" + i).value);
+        if (!isNaN(price) && !isNaN(amount) && price > 0) {
+          totalShares += amount / price;
+          totalInvested += amount;
+        }
+      }
+
+      const finalPrice = parseFloat(document.getElementById("finalPrice").value);
+      let resultDiv = document.getElementById("result");
+      if (!isNaN(finalPrice) && finalPrice > 0) {
+        const finalValue = totalShares * finalPrice;
+        const profit = finalValue - totalInvested;
+        resultDiv.innerHTML = `
+          <p><strong>Total Invested:</strong> $${totalInvested.toFixed(2)}</p>
+          <p><strong>Final Value:</strong> $${finalValue.toFixed(2)}</p>
+          <p><strong>Profit/Loss:</strong> $${profit.toFixed(2)}</p>
+        `;
+      } else {
+        resultDiv.innerHTML = "<p>Please enter a valid final price.</p>";
+      }
+    }
+
+    function openM1() {
+      const password = prompt("Enter Password:");
+      if (password === "ANGLORD") {
+        document.getElementById('stockViewer').style.display = 'flex';
+        document.getElementById('stockViewer').scrollIntoView({behavior:'smooth'});
+      } else {
+        alert("❌ Wrong password!");
+      }
+    }
+
+    function closeM1() {
+      document.getElementById('stockViewer').style.display = 'none';
+    }
+
+    function openM2() {
+      alert("M2 is not active yet.");
+    }
+
+    function openM3() {
+      alert("M3 is not active yet.");
+    }
+
+    function openM4() {
+      alert("M4 is not active yet.");
+    }
+
+    async function getStockData() {
+      const symbol = document.getElementById('symbol').value.toUpperCase();
+      if (!symbol) return alert("Please enter a stock symbol.");
+      const url = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${symbol}&apikey=${API_KEY}`;
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        const timeSeries = data["Time Series (Daily)"];
+        if (!timeSeries) {
+          alert("Invalid symbol or data not found.");
+          return;
+        }
+        const tbody = document.querySelector("#priceTable tbody");
+        tbody.innerHTML = "";
+        let count = 0;
+        for (let date in timeSeries) {
+          if (count >= 30) break;
+          const closePrice = timeSeries[date]["4. close"];
+          const row = `<tr><td>${date}</td><td>$${parseFloat(closePrice).toFixed(2)}</td></tr>`;
+          tbody.innerHTML += row;
+          count++;
+        }
+      } catch (error) {
+        console.error(error);
+        alert("Error fetching data.");
+      }
+    }
+  </script>
+</body>
+</html>
